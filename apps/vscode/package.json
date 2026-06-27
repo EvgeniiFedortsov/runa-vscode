@@ -2,7 +2,7 @@
 	"name": "runa",
 	"displayName": "Runa",
 	"description": "Русскоязычный AI-ассистент для разработки ПО. Автономный агент прямо в вашей IDE: создаёт файлы, запускает команды, использует браузер — всё с вашим контролем на каждом шаге.",
-	"version": "0.1.0",
+	"version": "0.1.2",
 	"icon": "assets/icons/runa-icon.png",
 	"engines": {
 		"vscode": "^1.84.0"
@@ -344,7 +344,8 @@
 		}
 	},
 	"scripts": {
-		"vscode:prepublish": "bun esbuild.mjs --production",
+		"bump": "node scripts/bump-version.mjs",
+		"vscode:prepublish": "bun run bump && bun esbuild.mjs --production",
 		"compile": "bun run check-types && bun run lint && bun esbuild.mjs",
 		"compile-standalone": "bun run check-types && bun run lint && bun esbuild.mjs --standalone",
 		"postcompile-standalone": "node scripts/package-standalone.mjs",
