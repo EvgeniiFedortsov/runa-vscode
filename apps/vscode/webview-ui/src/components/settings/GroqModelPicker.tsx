@@ -1,4 +1,6 @@
 import type { ModelInfo } from "@shared/api"
+import { GROQ_SUGGESTED_MODELS } from "@shared/cline/recommended-models"
+import FeaturedModelCard from "./FeaturedModelCard"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { fromProtobufModels } from "@shared/proto-conversions/models/typeConversion"
 import { Mode } from "@shared/storage/types"
@@ -28,7 +30,8 @@ const GroqModelPicker: React.FC<GroqModelPickerProps> = ({ isPopup, currentMode 
 	// `dynamicGroqModels` slice (populated by `refreshGroqModels` on
 	// the host) is merged on top so live API additions are visible too.
 	const { models: groqModels, defaultModelId: groqDefaultModelId } = useProviderModels("groq")
-	const [searchTerm, setSearchTerm] = useState(modeFields.groqModelId || groqDefaultModelId)
+	const [searchTerm, setSearchTerm] = useState(modeFields.groqModelId || "")
+	const [activeTab, setActiveTab] = useState<"popular" | "free">("popular")
 	const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm)
 	const [isDropdownVisible, setIsDropdownVisible] = useState(false)
 	const [selectedIndex, setSelectedIndex] = useState(-1)
@@ -205,6 +208,54 @@ const GroqModelPicker: React.FC<GroqModelPickerProps> = ({ isPopup, currentMode 
 				<label htmlFor="model-search">
 					<span className="font-medium">Model</span>
 				</label>
+				{/* Suggested models */}
+				{!searchTerm && !modeFields.groqModelId && (
+					<div style={{ marginBottom: 8 }}>
+						<div style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+							<button
+								onClick={() => setActiveTab("popular")}
+								style={{
+									background: "none",
+									border: "none",
+									padding: "2px 8px",
+									cursor: "pointer",
+									color: activeTab === "popular" ? "var(--vscode-textLink-foreground)" : "var(--vscode-descriptionForeground)",
+									borderBottom: activeTab === "popular" ? "2px solid var(--vscode-textLink-foreground)" : "2px solid transparent",
+									fontWeight: activeTab === "popular" ? 600 : 400,
+									fontSize: 12,
+								}}
+								type="button">
+									Popular
+								</button>
+								<button
+									onClick={() => setActiveTab("free")}
+									style={{
+										background: "none",
+										border: "none",
+										padding: "2px 8px",
+										cursor: "pointer",
+										color: activeTab === "free" ? "var(--vscode-textLink-foreground)" : "var(--vscode-descriptionForeground)",
+										borderBottom: activeTab === "free" ? "2px solid var(--vscode-textLink-foreground)" : "2px solid transparent",
+										fontWeight: activeTab === "free" ? 600 : 400,
+										fontSize: 12,
+									}}
+									type="button">
+										Free
+									</button>
+							</div>
+							{(activeTab === "popular" ? GROQ_SUGGESTED_MODELS.popular : GROQ_SUGGESTED_MODELS.free).map((model) => (
+								<FeaturedModelCard
+									description={model.description}
+									isSelected={searchTerm === model.id}
+									key={model.id}
+									label={model.tags[0] ?? ""}
+									modelId={model.id}
+									onClick={() => handleModelChange(model.id)}
+								/>
+							))}
+						</div>
+					)}
+
 				<div className="relative w-full" ref={dropdownRef}>
 					<VSCodeTextField
 						id="model-search"

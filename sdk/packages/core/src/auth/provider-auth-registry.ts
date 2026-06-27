@@ -10,6 +10,7 @@ import {
 	loginClineOAuth,
 } from "./cline";
 import { getValidOpenAICodexCredentials, loginOpenAICodex } from "./codex";
+import { loginClaudeAi, refreshClaudeAiToken } from "./claude-ai";
 import { getValidOcaCredentials, loginOcaOAuth } from "./oca";
 import type { OAuthCredentials, OAuthLoginCallbacks } from "./types";
 import { decodeJwtPayload } from "./utils";
@@ -256,6 +257,32 @@ const providerAuthHandlers = [
 			}),
 		refresh: ({ credentials, forceRefresh, telemetry }) =>
 			getValidOpenAICodexCredentials(credentials, { forceRefresh, telemetry }),
+	}),
+	createOAuthHandler({
+		providerId: "claude-ai",
+		login: async ({ callbacks }) => {
+			const creds = await loginClaudeAi({
+				openUrl: async (url) => {
+					await callbacks.onAuth({ url });
+				},
+			});
+			return {
+				access: creds.accessToken,
+				refresh: creds.refreshToken ?? "",
+				expires: creds.expiresAt ?? Date.now() + 3600_000,
+				accountId: creds.accountId,
+				email: creds.email,
+			};
+		},
+		refresh: async ({ credentials }) => {
+			if (!credentials.refresh) return null;
+			const creds = await refreshClaudeAiToken(credentials.refresh);
+			return {
+				access: creds.accessToken,
+				refresh: creds.refreshToken ?? credentials.refresh,
+				expires: creds.expiresAt ?? Date.now() + 3600_000,
+			};
+		},
 	}),
 ] as const satisfies readonly ProviderAuthHandler[];
 

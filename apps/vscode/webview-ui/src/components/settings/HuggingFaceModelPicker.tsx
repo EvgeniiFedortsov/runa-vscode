@@ -1,4 +1,6 @@
 import type { ModelInfo } from "@shared/api"
+import { HUGGINGFACE_SUGGESTED_MODELS } from "@shared/cline/recommended-models"
+import FeaturedModelCard from "./FeaturedModelCard"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { Mode } from "@shared/storage/types"
 import { VSCodeTextField } from "@vscode/webview-ui-toolkit/react"
@@ -27,7 +29,8 @@ const HuggingFaceModelPicker: React.FC<HuggingFaceModelPickerProps> = ({ isPopup
 	// `dynamicModels` slice (populated by `refreshHuggingFaceModels`)
 	// is merged on top so live API additions remain visible.
 	const { models: huggingFaceModels, defaultModelId: huggingFaceDefaultModelId } = useProviderModels("huggingface")
-	const [searchTerm, setSearchTerm] = useState(modeFields.huggingFaceModelId || huggingFaceDefaultModelId)
+	const [searchTerm, setSearchTerm] = useState(modeFields.huggingFaceModelId || "")
+	const [activeTab, setActiveTab] = useState<"popular" | "free">("popular")
 	const [isDropdownVisible, setIsDropdownVisible] = useState(false)
 	const [selectedIndex, setSelectedIndex] = useState(-1)
 	const dropdownRef = useRef<HTMLDivElement>(null)
@@ -179,6 +182,53 @@ const HuggingFaceModelPicker: React.FC<HuggingFaceModelPickerProps> = ({ isPopup
 				<label htmlFor="hf-model-search">
 					<span className="font-medium">Model</span>
 				</label>
+				{/* Suggested models */}
+				{!searchTerm && !modeFields.huggingFaceModelId && (
+					<div style={{ marginBottom: 8 }}>
+						<div style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+							<button
+								onClick={() => setActiveTab("popular")}
+								style={{
+									background: "none",
+									border: "none",
+									padding: "2px 8px",
+									cursor: "pointer",
+									color: activeTab === "popular" ? "var(--vscode-textLink-foreground)" : "var(--vscode-descriptionForeground)",
+									borderBottom: activeTab === "popular" ? "2px solid var(--vscode-textLink-foreground)" : "2px solid transparent",
+									fontWeight: activeTab === "popular" ? 600 : 400,
+									fontSize: 12,
+								}}
+								type="button">
+									Popular
+								</button>
+								<button
+									onClick={() => setActiveTab("free")}
+									style={{
+										background: "none",
+										border: "none",
+										padding: "2px 8px",
+										cursor: "pointer",
+										color: activeTab === "free" ? "var(--vscode-textLink-foreground)" : "var(--vscode-descriptionForeground)",
+										borderBottom: activeTab === "free" ? "2px solid var(--vscode-textLink-foreground)" : "2px solid transparent",
+										fontWeight: activeTab === "free" ? 600 : 400,
+										fontSize: 12,
+									}}
+									type="button">
+										Free
+									</button>
+							</div>
+							{(activeTab === "popular" ? HUGGINGFACE_SUGGESTED_MODELS.popular : HUGGINGFACE_SUGGESTED_MODELS.free).map((model) => (
+								<FeaturedModelCard
+									description={model.description}
+									isSelected={searchTerm === model.id}
+									key={model.id}
+									label={model.tags[0] ?? ""}
+									modelId={model.id}
+									onClick={() => handleModelChange(model.id)}
+								/>
+							))}
+						</div>
+					)}
 
 				<div className="relative w-full" ref={dropdownRef}>
 					<VSCodeTextField

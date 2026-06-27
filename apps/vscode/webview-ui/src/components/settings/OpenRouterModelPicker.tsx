@@ -1,4 +1,6 @@
-import { openAiModelInfoSafeDefaults, openRouterDefaultModelId } from "@shared/api"
+import { openAiModelInfoSafeDefaults } from "@shared/api"
+import { OPENROUTER_SUGGESTED_MODELS } from "@shared/cline/recommended-models"
+import FeaturedModelCard from "./FeaturedModelCard"
 import { StringRequest } from "@shared/proto/cline/common"
 import type { Mode } from "@shared/storage/types"
 import { isClaudeOpusAdaptiveThinkingModel, resolveClaudeOpusAdaptiveThinking } from "@shared/utils/reasoning-support"
@@ -51,7 +53,8 @@ const OpenRouterModelPicker: React.FC<OpenRouterModelPickerProps> = ({ isPopup, 
 	const { commitSelection } = useProviderConfig("openrouter")
 	const { apiConfiguration, favoritedModelIds, openRouterModels, refreshOpenRouterModels } = useExtensionState()
 	const modeFields = getModeSpecificFields(apiConfiguration, currentMode)
-	const [searchTerm, setSearchTerm] = useState(modeFields.openRouterModelId || openRouterDefaultModelId)
+	const [searchTerm, setSearchTerm] = useState(modeFields.openRouterModelId || "")
+	const [activeTab, setActiveTab] = useState<"popular" | "free">("popular")
 	const [isDropdownVisible, setIsDropdownVisible] = useState(false)
 	const [selectedIndex, setSelectedIndex] = useState(-1)
 	const dropdownRef = useRef<HTMLDivElement>(null)
@@ -90,7 +93,7 @@ const OpenRouterModelPicker: React.FC<OpenRouterModelPickerProps> = ({ isPopup, 
 
 	// Sync external changes when the modelId changes
 	useEffect(() => {
-		const currentModelId = modeFields.openRouterModelId || openRouterDefaultModelId
+		const currentModelId = modeFields.openRouterModelId || ""
 		setSearchTerm(currentModelId)
 	}, [modeFields.openRouterModelId])
 
@@ -248,6 +251,54 @@ const OpenRouterModelPicker: React.FC<OpenRouterModelPickerProps> = ({ isPopup, 
 				<label htmlFor="model-search">
 					<span style={{ fontWeight: 500 }}>Model</span>
 				</label>
+
+				{/* Suggested models — показываем только когда поиск пустой и нет выбранной модели */}
+				{!searchTerm && !modeFields.openRouterModelId && (
+					<div style={{ marginBottom: 8 }}>
+						<div style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+							<button
+								onClick={() => setActiveTab("popular")}
+								style={{
+									background: "none",
+									border: "none",
+									padding: "2px 8px",
+									cursor: "pointer",
+									color: activeTab === "popular" ? "var(--vscode-textLink-foreground)" : "var(--vscode-descriptionForeground)",
+									borderBottom: activeTab === "popular" ? "2px solid var(--vscode-textLink-foreground)" : "2px solid transparent",
+									fontWeight: activeTab === "popular" ? 600 : 400,
+									fontSize: 12,
+								}}
+								type="button">
+									Popular
+								</button>
+								<button
+									onClick={() => setActiveTab("free")}
+									style={{
+										background: "none",
+										border: "none",
+										padding: "2px 8px",
+										cursor: "pointer",
+										color: activeTab === "free" ? "var(--vscode-textLink-foreground)" : "var(--vscode-descriptionForeground)",
+										borderBottom: activeTab === "free" ? "2px solid var(--vscode-textLink-foreground)" : "2px solid transparent",
+										fontWeight: activeTab === "free" ? 600 : 400,
+										fontSize: 12,
+									}}
+									type="button">
+										Free
+									</button>
+							</div>
+							{(activeTab === "popular" ? OPENROUTER_SUGGESTED_MODELS.popular : OPENROUTER_SUGGESTED_MODELS.free).map((model) => (
+								<FeaturedModelCard
+									description={model.description}
+									isSelected={searchTerm === model.id}
+									key={model.id}
+									label={model.tags[0] ?? ""}
+									modelId={model.id}
+									onClick={() => handleModelChange(model.id)}
+								/>
+							))}
+						</div>
+					)}
 
 				<DropdownWrapper ref={dropdownRef}>
 					<VSCodeTextField

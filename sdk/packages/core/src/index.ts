@@ -148,6 +148,11 @@ export {
 	refreshOpenAICodexToken,
 } from "./auth/codex";
 export {
+	loginClaudeAi,
+	refreshClaudeAiToken,
+	type ClaudeAiCredentials,
+} from "./auth/claude-ai";
+export {
 	getValidOcaCredentials,
 	loginOcaOAuth,
 	refreshOcaToken,

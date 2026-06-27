@@ -106,6 +106,15 @@ export async function getStateToPostToWebview(controller: {
 		// Codex OAuth not available
 	}
 
+	// Check Claude.ai authentication status
+	let claudeAiIsAuthenticated = false
+	try {
+		const { AuthService } = await import("@/sdk/auth-service")
+		claudeAiIsAuthenticated = (await AuthService.getInstance().getClaudeAiCredentials()) !== null
+	} catch {
+		// Claude.ai auth not available
+	}
+
 	return {
 		version,
 		apiConfiguration,
@@ -177,5 +186,6 @@ export async function getStateToPostToWebview(controller: {
 		banners,
 		welcomeBanners,
 		openAiCodexIsAuthenticated,
+		claudeAiIsAuthenticated,
 	} as ExtensionState
 }

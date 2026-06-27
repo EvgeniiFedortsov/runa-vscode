@@ -13,6 +13,7 @@ import {
 	createOAuthClientCallbacks,
 	getValidClineCredentials,
 	loginClineOAuth,
+	loginClaudeAi,
 	loginOcaOAuth,
 	loginOpenAICodex,
 } from "@cline/core"
@@ -665,6 +666,49 @@ export class AuthService {
 		} catch (error) {
 			Logger.error("[SdkAuthService] OpenAI Codex OAuth login failed:", error)
 			throw error
+		}
+	}
+
+	private static readonly CLAUDE_AI_CREDENTIALS_KEY = "claudeAiCredentials"
+
+	/**
+	 * Initiate Claude.ai OAuth login.
+	 */
+	async claudeAiLogin(): Promise<void> {
+		try {
+			const credentials = await loginClaudeAi({
+				openUrl: (url) => openExternal(url),
+				timeoutMs: 120_000,
+			})
+			await this.context.secrets.store(
+				AuthService.CLAUDE_AI_CREDENTIALS_KEY,
+				JSON.stringify(credentials),
+			)
+			await this.sendAuthStatusUpdate()
+		} catch (error) {
+			Logger.error("[SdkAuthService] Claude.ai OAuth login failed:", error)
+			throw error
+		}
+	}
+
+	/**
+	 * Log out from Claude.ai.
+	 */
+	async claudeAiLogout(): Promise<void> {
+		await this.context.secrets.delete(AuthService.CLAUDE_AI_CREDENTIALS_KEY)
+		await this.sendAuthStatusUpdate()
+	}
+
+	/**
+	 * Get Claude.ai credentials from secrets.
+	 */
+	async getClaudeAiCredentials(): Promise<{ accessToken: string; refreshToken?: string; expiresAt?: number } | null> {
+		const raw = await this.context.secrets.get(AuthService.CLAUDE_AI_CREDENTIALS_KEY)
+		if (!raw) return null
+		try {
+			return JSON.parse(raw)
+		} catch {
+			return null
 		}
 	}
 

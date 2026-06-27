@@ -1,4 +1,5 @@
-import { requestyDefaultModelId, requestyDefaultModelInfo } from "@shared/api"
+import { REQUESTY_SUGGESTED_MODELS } from "@shared/cline/recommended-models"
+import FeaturedModelCard from "./FeaturedModelCard"
 import { toRequestyServiceUrl } from "@shared/clients/requesty"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { Mode } from "@shared/storage/types"
@@ -26,7 +27,8 @@ const RequestyModelPicker: React.FC<RequestyModelPickerProps> = ({ isPopup, base
 	const { apiConfiguration, requestyModels, setRequestyModels } = useExtensionState()
 	const { handleModeFieldsChange } = useApiConfigurationHandlers()
 	const modeFields = getModeSpecificFields(apiConfiguration, currentMode)
-	const [searchTerm, setSearchTerm] = useState(modeFields.requestyModelId || requestyDefaultModelId)
+	const [searchTerm, setSearchTerm] = useState(modeFields.requestyModelId || "")
+	const [activeTab, setActiveTab] = useState<"popular" | "free">("popular")
 	const [isDropdownVisible, setIsDropdownVisible] = useState(false)
 	const [selectedIndex, setSelectedIndex] = useState(-1)
 	const dropdownRef = useRef<HTMLDivElement>(null)
@@ -65,7 +67,6 @@ const RequestyModelPicker: React.FC<RequestyModelPickerProps> = ({ isPopup, base
 		ModelsServiceClient.refreshRequestyModels(EmptyRequest.create({}))
 			.then((response) => {
 				setRequestyModels({
-					[requestyDefaultModelId]: requestyDefaultModelInfo,
 					...response.models,
 				})
 			})
@@ -188,6 +189,54 @@ const RequestyModelPicker: React.FC<RequestyModelPickerProps> = ({ isPopup, base
 				<label htmlFor="model-search">
 					<span style={{ fontWeight: 500 }}>Model</span>
 				</label>
+				{/* Suggested models */}
+				{!searchTerm && !modeFields.requestyModelId && (
+					<div style={{ marginBottom: 8 }}>
+						<div style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+							<button
+								onClick={() => setActiveTab("popular")}
+								style={{
+									background: "none",
+									border: "none",
+									padding: "2px 8px",
+									cursor: "pointer",
+									color: activeTab === "popular" ? "var(--vscode-textLink-foreground)" : "var(--vscode-descriptionForeground)",
+									borderBottom: activeTab === "popular" ? "2px solid var(--vscode-textLink-foreground)" : "2px solid transparent",
+									fontWeight: activeTab === "popular" ? 600 : 400,
+									fontSize: 12,
+								}}
+								type="button">
+									Popular
+								</button>
+								<button
+									onClick={() => setActiveTab("free")}
+									style={{
+										background: "none",
+										border: "none",
+										padding: "2px 8px",
+										cursor: "pointer",
+										color: activeTab === "free" ? "var(--vscode-textLink-foreground)" : "var(--vscode-descriptionForeground)",
+										borderBottom: activeTab === "free" ? "2px solid var(--vscode-textLink-foreground)" : "2px solid transparent",
+										fontWeight: activeTab === "free" ? 600 : 400,
+										fontSize: 12,
+									}}
+									type="button">
+										Free
+									</button>
+							</div>
+							{(activeTab === "popular" ? REQUESTY_SUGGESTED_MODELS.popular : REQUESTY_SUGGESTED_MODELS.free).map((model) => (
+								<FeaturedModelCard
+									description={model.description}
+									isSelected={searchTerm === model.id}
+									key={model.id}
+									label={model.tags[0] ?? ""}
+									modelId={model.id}
+									onClick={() => handleModelChange(model.id)}
+								/>
+							))}
+						</div>
+					)}
+
 				<DropdownWrapper ref={dropdownRef}>
 					<VSCodeTextField
 						id="model-search"
