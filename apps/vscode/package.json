@@ -78,7 +78,7 @@
 					{
 						"id": "advanced-features",
 						"title": "Always Use the Best AI Models",
-						"description": "Runa empowers you with State-of-the-Art AI, connecting to top models (Anthropic, Gemini, OpenAI & more).".
+						"description": "Runa empowers you with State-of-the-Art AI, connecting to top models (Anthropic, Gemini, OpenAI & more).",
 						"media": {
 							"markdown": "walkthrough/step3.md"
 						}
@@ -110,7 +110,7 @@
 				{
 					"id": "runa-ActivityBar",
 					"title": "Runa",
-					"icon": "assets/icons/icon.svg"
+					"icon": "assets/icons/runa-icon.png"
 				}
 			]
 		},
@@ -120,7 +120,7 @@
 					"type": "webview",
 					"id": "runa.SidebarProvider",
 					"name": "",
-					"icon": "assets/icons/icon.svg"
+					"icon": "assets/icons/runa-icon.png"
 				}
 			]
 		},
@@ -344,7 +344,7 @@
 		}
 	},
 	"scripts": {
-		"vscode:prepublish": "bun run package",
+		"vscode:prepublish": "bun esbuild.mjs --production",
 		"compile": "bun run check-types && bun run lint && bun esbuild.mjs",
 		"compile-standalone": "bun run check-types && bun run lint && bun esbuild.mjs --standalone",
 		"postcompile-standalone": "node scripts/package-standalone.mjs",
