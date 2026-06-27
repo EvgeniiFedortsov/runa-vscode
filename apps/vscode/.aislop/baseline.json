@@ -1,11 +1,11 @@
 {
   "schema": "aislop.baseline.v2",
-  "updatedAt": "2026-06-27T21:12:13.186Z",
+  "updatedAt": "2026-06-27T21:57:30.463Z",
   "score": 100,
   "byEngine": {
     "code-quality": 100,
     "ai-slop": 100
   },
-  "fileCount": 871,
+  "fileCount": 866,
   "findingFingerprints": []
 }

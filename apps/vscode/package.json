@@ -110,7 +110,7 @@
 				{
 					"id": "runa-ActivityBar",
 					"title": "Runa",
-					"icon": "assets/icons/runa-icon.png"
+					"icon": "assets/icons/runa-activity.svg"
 				}
 			]
 		},
