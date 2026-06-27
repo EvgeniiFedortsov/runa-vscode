@@ -16,6 +16,7 @@ import { WebviewProvider } from "./core/webview"
 import { createClineAPI } from "./exports"
 import "./utils/path" // necessary to have access to String.prototype.toPosix
 import path from "node:path"
+import fs from "node:fs/promises"
 import type { ExtensionContext } from "vscode"
 import { HostProvider } from "@/hosts/host-provider"
 import { vscodeHostBridgeClient } from "@/hosts/vscode/hostbridge/client/host-grpc-client"
@@ -80,6 +81,9 @@ export async function activate(context: vscode.ExtensionContext) {
 	// 4. Register services and perform common initialization
 	// IMPORTANT: Must be done after host provider is setup and migrations are complete
 	const webview = (await initialize(storageContext)) as VscodeWebviewProvider
+
+	// Runa: install built-in plugin on first activation
+	await installRunaPlugin(context)
 
 	// 5. Register services and commands specific to VS Code
 	// Initialize hook discovery cache for performance optimization
@@ -690,6 +694,54 @@ async function getBinaryLocation(name: string): Promise<string> {
 		throw new Error("Could not find ripgrep binary")
 	}
 	return binPath
+}
+
+/**
+ * Runa: install bundled plugin into ~/.cline/plugins/runa/ so Cline auto-discovers it.
+ */
+async function installRunaPlugin(context: vscode.ExtensionContext): Promise<void> {
+	const runaPluginDir = path.join(context.globalStorageUri.fsPath, "..", "..", "plugins", "runa")
+	const bundledDir = path.join(context.extensionUri.fsPath, "bundled", "runa-plugin")
+
+	try {
+		const stat = await fs.stat(bundledDir).catch(() => null)
+		if (!stat?.isDirectory()) {
+			Logger.warn("[Runa] bundled plugin not found at:", bundledDir)
+			return
+		}
+
+		// Ensure plugin directory exists
+		await fs.mkdir(runaPluginDir, { recursive: true })
+
+		// Copy bundled plugin files
+		const entries = await fs.readdir(bundledDir, { withFileTypes: true })
+		for (const entry of entries) {
+			const src = path.join(bundledDir, entry.name)
+			const dest = path.join(runaPluginDir, entry.name)
+			if (entry.isDirectory()) {
+				await fs.mkdir(dest, { recursive: true })
+				// Simple recursive copy would need more code; for now we copy dist/ only
+				if (entry.name === "dist") {
+					const distEntries = await fs.readdir(src, { withFileTypes: true, recursive: true })
+					for (const distEntry of distEntries) {
+						const distSrc = path.join(src, distEntry.name)
+						const distDest = path.join(dest, distEntry.name)
+						if (distEntry.isDirectory()) {
+							await fs.mkdir(distDest, { recursive: true })
+						} else {
+							await fs.copyFile(distSrc, distDest)
+						}
+					}
+				}
+			} else {
+				await fs.copyFile(src, dest)
+			}
+		}
+
+		Logger.log("[Runa] plugin installed to:", runaPluginDir)
+	} catch (err) {
+		Logger.warn("[Runa] failed to install plugin:", err)
+	}
 }
 
 // This method is called when your extension is deactivated
