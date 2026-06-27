@@ -33,6 +33,7 @@ const ProviderKeyMap: Partial<Record<ApiProvider, string>> = {
 	hicap: "HicapModelId",
 	nousResearch: "NousResearchModelId",
 	"vercel-ai-gateway": "VercelAiGatewayModelId",
+	openmodel: "OpenModelModelId",
 } as const
 
 /**
@@ -60,6 +61,7 @@ const NON_SDK_PROVIDER_DEFAULTS: Partial<Record<ApiProvider, string>> = {
 	ollama: "",
 	lmstudio: "",
 	hicap: "",
+	openmodel: "",
 }
 
 /**

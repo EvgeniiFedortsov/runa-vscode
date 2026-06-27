@@ -50,6 +50,7 @@ export enum BUILT_IN_PROVIDER {
 	KILO = "kilo",
 	ZAI = "zai",
 	ZAI_CODING_PLAN = "zai-coding-plan",
+	OPENMODEL = "openmodel",
 	// Regional/specialized
 	QWEN = "qwen",
 	QWEN_CODE = "qwen-code",

@@ -98,6 +98,10 @@ const GENERIC_PROVIDER_PRESENTATION_OVERRIDES: Record<string, GenericProviderPre
 	},
 	xiaomi: {},
 	"zai-coding-plan": {},
+	openmodel: {
+		signupUrl: "https://openmodel.ai",
+		allowsCustomIds: true,
+	},
 }
 
 const GENERIC_PROVIDER_PROTOCOLS = new Set(["anthropic", "gemini", "openai-chat", "openai-responses"])
@@ -158,6 +162,7 @@ const FALLBACK_GENERIC_PROVIDER_NAMES = {
 	wandb: "W&B",
 	xiaomi: "Xiaomi",
 	"zai-coding-plan": "Z.AI Coding Plan",
+	openmodel: "OpenModel",
 } as const
 
 export function getFallbackGenericProviderSettings(providerId: string): GenericProviderSettingsConfig | undefined {
